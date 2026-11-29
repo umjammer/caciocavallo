@@ -12,12 +12,13 @@ Portable GUI backends for OpenJDK
 | name      | status | library                                                      | comment                             |
 |-----------|:------:|--------------------------------------------------------------|-------------------------------------|
 | sdl2      |   ✅️   | this                                                         |                                     |
-| eschher   |   ✅️   | this                                                         |                                     |
-| web       |   🚧   | this                                                         | what is the difference from html5?  |
-| x11       |   🚧   | this                                                         | what is the difference from escher? |
+| eschher   |   ✅️   | this, [classpath-esher](https://github.com/umjammer/classpath-escher) |                                     |
+| web       |   🚫   | this                                                         | ~~what is the difference from html5?~~ ... same but uses jni |
+| x11       |   🚫   | this                                                         | ~~what is the difference from escher?~~ ... same but uses jni |
 | html5     |   ✅️   | [vavi-awt-html5](https://github.com/umjammer/vavi-awt-html5) |                                     |
 | minecraft |        |                                                              |                                     |
 | retroarch |        |                                                              |                                     |
+| terminal  |   ✅️   | this, [jline](https://github.com/jline/jline3)               | kitty, sixel, iTerm2 graphics or half blocks |
 
 ## Install
 
@@ -44,6 +45,30 @@ $ mvn -Descher.swingset2=true \
     -pl cacio-escher test
 ```
 
+### run SwingSet2 in a terminal
+
+the screen goes out as kitty graphics (kitty, ghostty, WezTerm, iTerm2 3.5+), sixel (xterm -ti vt340, foot, mlterm...),
+iTerm2 inline images, or unicode half blocks on anything else, picked by asking the terminal.
+mouse comes back as SGR reports, in pixels where the terminal can (mode 1016), keys as escape sequences. ^C quits.
+
+```shell
+$ mvn -pl cacio-terminal -am package -DskipTests
+$ cacio-terminal/bin/cacio-terminal -jar $JAVA_HOME/demo/jfc/SwingSet2/SwingSet2.jar
+```
+
+| property                    | default                        |                                                     |
+|-----------------------------|--------------------------------|-----------------------------------------------------|
+| `cacio.terminal.protocol`   | asked                          | `kitty`, `sixel`, `iterm2`, `blocks`                |
+| `cacio.terminal.scale`      | `1`                            | terminal pixels per screen pixel, `2` on HiDPI      |
+| `cacio.terminal.screensize` | the terminal's pixel size      | `WIDTHxHEIGHT`, scaled to fit                       |
+| `cacio.terminal.cell`       | asked, else `8x16`             | `WIDTHxHEIGHT` of a cell for terminals that don't say |
+| `cacio.terminal.fps`        | `30`                           |                                                     |
+| `cacio.terminal.isig`       | `true`                         | `false` gives ^C ^Z ^\ to the application         |
+| `cacio.terminal.log`        | `$TMPDIR/cacio-terminal.log`   | where the application's stdout/stderr go           |
+
+pass them in `JAVA_OPTS`. `mvn -pl cacio-terminal test` runs SwingSet2 against an emulated kitty terminal and
+leaves screenshots of what it showed in `cacio-terminal/target/`.
+
 ### test escher's robot, clipboard, cursors and drag and drop
 
 these drive the pointer and the keyboard, so give them an X server of their own
@@ -58,6 +83,7 @@ $ DISPLAY=:77 mvn -Descher.x11=true -Dtest=EscherFeaturesTest -pl cacio-escher t
 * https://github.com/CaciocavalloSilano/caciocavallo ... [vavi patched](https://github.com/umjammer/caciocavallo-silano) 🎯
 * https://github.com/libsdl4j/libsdl4j
 * https://jainja.thenesis.org/
+* https://github.com/J-x-Z/cocoa-way (wayland for macos)
 
 ## TODO
 

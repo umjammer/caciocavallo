@@ -1,0 +1,125 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>net.java.openjdk.cacio</groupId>
+    <artifactId>cacio</artifactId>
+    <version>1.10.2</version>
+  </parent>
+
+  <artifactId>cacio-terminal</artifactId>
+
+  <packaging>jar</packaging>
+  <name>Cacio Terminal Module</name>
+  <description>
+    AWT/Swing on a text terminal: the screen goes out through a terminal
+    graphics protocol (kitty, sixel, iTerm2, or unicode half blocks), mouse
+    and keyboard come back in as escape sequences. Uses jline for the tty.
+  </description>
+
+  <properties>
+    <jline.version>4.7.1</jline.version>
+    <bytebuddy.version>1.18.17-jdk5</bytebuddy.version>
+  </properties>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <!-- a toolkit is for life, every test class gets a JVM of its own -->
+          <reuseForks>false</reuseForks>
+          <argLine>
+            -XX:+EnableDynamicAgentLoading
+            -Djdk.attach.allowAttachSelf=true
+            --enable-native-access=ALL-UNNAMED
+            --add-exports=java.desktop/java.awt.peer=ALL-UNNAMED
+            --add-exports=java.desktop/java.awt.dnd.peer=ALL-UNNAMED
+            --add-exports=java.desktop/sun.awt=ALL-UNNAMED
+            --add-exports=java.desktop/sun.awt.datatransfer=ALL-UNNAMED
+            --add-exports=java.desktop/sun.awt.dnd=ALL-UNNAMED
+            --add-exports=java.desktop/sun.awt.event=ALL-UNNAMED
+            --add-exports=java.desktop/sun.awt.image=ALL-UNNAMED
+            --add-exports=java.desktop/sun.font=ALL-UNNAMED
+            --add-exports=java.desktop/sun.java2d=ALL-UNNAMED
+            --add-exports=java.desktop/sun.java2d.loops=ALL-UNNAMED
+            --add-exports=java.desktop/sun.java2d.pipe=ALL-UNNAMED
+            --add-opens=java.desktop/java.awt=ALL-UNNAMED
+            --add-opens=java.desktop/sun.awt=ALL-UNNAMED
+            --add-opens=java.desktop/sun.java2d=ALL-UNNAMED
+            --add-opens=java.base/java.util=ALL-UNNAMED
+            --add-opens=java.base/java.lang.reflect=ALL-UNNAMED
+          </argLine>
+        </configuration>
+      </plugin>
+      <plugin>
+        <!--
+          mvn -pl cacio-terminal package dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
+          is what bin/cacio-terminal uses to find its jars.
+        -->
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.11.0</version>
+        <executions>
+          <execution>
+            <id>runtime-classpath</id>
+            <phase>package</phase>
+            <goals>
+              <goal>build-classpath</goal>
+            </goals>
+            <configuration>
+              <includeScope>runtime</includeScope>
+              <outputFile>${project.build.directory}/classpath.txt</outputFile>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+
+  <dependencies>
+    <dependency>
+      <groupId>${cacio.groupId}</groupId>
+      <artifactId>${cacio.artifactId}</artifactId>
+      <version>${cacio.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.jline</groupId>
+      <artifactId>jline</artifactId>
+      <version>${jline.version}</version>
+    </dependency>
+
+    <!-- installing the toolkit: JDK 9+ ignores awt.toolkit / java.awt.graphicsenv -->
+    <dependency>
+      <groupId>net.bytebuddy</groupId>
+      <artifactId>byte-buddy</artifactId>
+      <version>${bytebuddy.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>net.bytebuddy</groupId>
+      <artifactId>byte-buddy-agent</artifactId>
+      <version>${bytebuddy.version}</version>
+    </dependency>
+
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter-api</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter-engine</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.platform</groupId>
+      <artifactId>junit-platform-commons</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+</project>
