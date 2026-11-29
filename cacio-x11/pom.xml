@@ -23,7 +23,7 @@
           <plugin>
             <groupId>org.codehaus.mojo</groupId>
             <artifactId>native-maven-plugin</artifactId>
-            <version>1.1.0</version>
+            <version>1.2.1</version>
             <extensions>true</extensions>
             <configuration>
               <javahClassNames>
@@ -70,6 +70,7 @@
               <linkerEndOptions>
                 <linkerEndOption>-o ${project.build.directory}/libcacio-x11.dylib</linkerEndOption>
               </linkerEndOptions>
+              <attach>false</attach> <!-- dylib is bundled in the jar; attaching it as the main artifact breaks maven-jar-plugin 3.x -->
             </configuration>
             <executions>
               <execution>
@@ -84,10 +85,9 @@
             </executions>
           </plugin>
           <plugin>
-            <!-- ⚠️⚠️⚠️ AD-HOC after 2.5 ⚠️⚠️⚠️ -->
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-jar-plugin</artifactId>
-            <version>2.5</version>
+            <version>3.5.1</version>
           </plugin>
         </plugins>
       </build>

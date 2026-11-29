@@ -12,9 +12,9 @@ Portable GUI backends for OpenJDK
 | name      | status | library                                                      | comment                             |
 |-----------|:------:|--------------------------------------------------------------|-------------------------------------|
 | sdl2      |   ✅️   | this                                                         |                                     |
-| eschher   |   ✅️   | this                                                         |                                     |
-| web       |   🚧   | this                                                         | what is the difference from html5?  |
-| x11       |   🚧   | this                                                         | what is the difference from escher? |
+| eschher   |   ✅️   | this, [classpath-esher](https://github.com/umjammer/classpath-escher) |                                     |
+| web       |   🚫   | this                                                         | ~~what is the difference from html5?~~ ... same but uses jni |
+| x11       |   🚫   | this                                                         | ~~what is the difference from escher?~~ ... same but uses jni |
 | html5     |   ✅️   | [vavi-awt-html5](https://github.com/umjammer/vavi-awt-html5) |                                     |
 | minecraft |        |                                                              |                                     |
 | retroarch |        |                                                              |                                     |
@@ -83,6 +83,7 @@ $ DISPLAY=:77 mvn -Descher.x11=true -Dtest=EscherFeaturesTest -pl cacio-escher t
 * https://github.com/CaciocavalloSilano/caciocavallo ... [vavi patched](https://github.com/umjammer/caciocavallo-silano) 🎯
 * https://github.com/libsdl4j/libsdl4j
 * https://jainja.thenesis.org/
+* https://github.com/J-x-Z/cocoa-way (wayland for macos)
 
 ## TODO
 
