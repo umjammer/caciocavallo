@@ -1,0 +1,43 @@
+#!/bin/sh
+#
+# Runs an AWT/Swing application in this terminal.
+#
+#   cacio-terminal -jar $JAVA_HOME/demo/jfc/SwingSet2/SwingSet2.jar
+#   cacio-terminal [-cp path] com.example.App args...
+#
+# Build first: mvn -pl cacio-terminal -am package -DskipTests
+# JVM options go in JAVA_OPTS, e.g. JAVA_OPTS="-Dcacio.terminal.scale=2".
+# The application's stdout/stderr go to $TMPDIR/cacio-terminal.log. ^C quits.
+#
+
+here=$(cd "$(dirname "$0")/.." && pwd)
+jar=$(ls "$here"/target/cacio-terminal-*.jar 2>/dev/null | grep -v -e sources -e javadoc | head -1)
+if [ -z "$jar" ] || [ ! -f "$here/target/classpath.txt" ]; then
+    echo "cacio-terminal: not built, run 'mvn -pl cacio-terminal -am package -DskipTests' first" >&2
+    exit 1
+fi
+java=${JAVA_HOME:+$JAVA_HOME/bin/}java
+
+exec "$java" \
+    -XX:+EnableDynamicAgentLoading \
+    -Djdk.attach.allowAttachSelf=true \
+    --enable-native-access=ALL-UNNAMED \
+    --add-exports=java.desktop/java.awt.peer=ALL-UNNAMED \
+    --add-exports=java.desktop/java.awt.dnd.peer=ALL-UNNAMED \
+    --add-exports=java.desktop/sun.awt=ALL-UNNAMED \
+    --add-exports=java.desktop/sun.awt.datatransfer=ALL-UNNAMED \
+    --add-exports=java.desktop/sun.awt.dnd=ALL-UNNAMED \
+    --add-exports=java.desktop/sun.awt.event=ALL-UNNAMED \
+    --add-exports=java.desktop/sun.awt.image=ALL-UNNAMED \
+    --add-exports=java.desktop/sun.font=ALL-UNNAMED \
+    --add-exports=java.desktop/sun.java2d=ALL-UNNAMED \
+    --add-exports=java.desktop/sun.java2d.loops=ALL-UNNAMED \
+    --add-exports=java.desktop/sun.java2d.pipe=ALL-UNNAMED \
+    --add-opens=java.desktop/java.awt=ALL-UNNAMED \
+    --add-opens=java.desktop/sun.awt=ALL-UNNAMED \
+    --add-opens=java.desktop/sun.java2d=ALL-UNNAMED \
+    --add-opens=java.base/java.util=ALL-UNNAMED \
+    --add-opens=java.base/java.lang.reflect=ALL-UNNAMED \
+    $JAVA_OPTS \
+    -cp "$jar:$(cat "$here/target/classpath.txt")" \
+    net.java.openjdk.awt.peer.terminal.Main "$@"

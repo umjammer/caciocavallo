@@ -16,6 +16,7 @@
     <module>cacio-x11</module>
     <module>cacio-escher</module>
     <module>cacio-web</module>
+    <module>cacio-terminal</module>
 <!--
     <module>cacio-wayland</module> - may need to install wayland (cairo) -
     <module>cacio-directfb</module> - may need to install directfb -
